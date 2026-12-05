@@ -4,6 +4,8 @@ services:
     container_name: ucv-floci
     ports:
       - "4566:4566"
+    environment:
+      FLOCI_SERVICES_GLUE_JOB_RUN_DURATION_SECONDS: 10
     volumes:
       - ./data:/app/data
     restart: unless-stopped
@@ -22,3 +24,21 @@ services:
     working_dir: /home/hadoop/workspace
     entrypoint: ["/bin/bash", "-lc"]
     command: ["tail -f /dev/null"]
+
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: ucv-airflow
+    depends_on:
+      - floci
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ./airflow:/opt/airflow
+    command: standalone
